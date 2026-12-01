@@ -234,7 +234,7 @@ class _TeamMemberTile extends StatelessWidget {
         name,
         style: const TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.w600,
+          fontWeight: FontWeight.normal,
         ),
       ),
     );
