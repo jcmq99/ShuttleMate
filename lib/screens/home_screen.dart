@@ -49,7 +49,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
 
       // Page content
-      body: _pages[_selectedIndex],
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _pages,
+      ),
 
       // Common bottom navigation
       bottomNavigationBar: BottomNavigationBar(
