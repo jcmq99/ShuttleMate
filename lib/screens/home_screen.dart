@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'shuttle_list_screen.dart';
 import 'about_screen.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,10 +13,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = [
-    const ShuttleListScreen(),
-    const AboutScreen(),
-  ];
+  final List<Widget> _pages = [const ShuttleListScreen(), const AboutScreen()];
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(Icons.directions_bus),
             SizedBox(width: 10),
-            Text(
-              'ShuttleMate',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text('ShuttleMate', style: TextStyle(fontWeight: FontWeight.bold)),
           ],
         ),
         actions: [
@@ -50,6 +42,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
       // Page content
       body: _pages[_selectedIndex],
+
+     
 
       // Common bottom navigation
       bottomNavigationBar: BottomNavigationBar(
