@@ -2,38 +2,38 @@ import '../models/shuttle.dart';
 
 final List<Shuttle> sampleShuttles = [
   Shuttle(
-    route: 'Mahallah - KICT',
+    route: 'Ruqayyah - KICT',
     time: '08:00',
     day: 'Monday',
-    stop: 'Mahallah Bus Stop',
+    stop: 'Ruqayyah Bus Stop',
     busType: 'Big Bus',
   ),
   Shuttle(
-    route: 'KICT - Mahallah',
+    route: 'KICT - Ruqayyah',
     time: '10:30',
     day: 'Monday',
     stop: 'KICT Bus Stop',
     busType: 'Big Bus',
   ),
   Shuttle(
-    route: 'Mahallah - Library',
+    route: 'Salahuddin - KICT',
     time: '12:00',
     day: 'Tuesday',
-    stop: 'Mahallah Bus Stop',
+    stop: 'Salahuddin Bus Stop',
     busType: 'Van',
   ),
   Shuttle(
-    route: 'Library - Mahallah',
+    route: 'KICT - Salahuddin',
     time: '14:30',
     day: 'Wednesday',
-    stop: 'Library Bus Stop',
+    stop: 'KICT Bus Stop',
     busType: 'Big Bus',
   ),
   Shuttle(
-    route: 'Mahallah - KICT',
+    route: 'Ruqayyah - KICT',
     time: '16:00',
     day: 'Thursday',
-    stop: 'Mahallah Bus Stop',
+    stop: 'Ruqayyah Bus Stop',
     busType: 'Van',
   ),
 ];
