@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 
@@ -16,10 +15,8 @@ class ShuttleTimesApp extends StatelessWidget {
       title: 'ShuttleMate',
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Roboto',
-        scaffoldBackgroundColor: const Color(0xFFF5F6FA),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2563EB),
+          seedColor: Colors.blue,
         ),
       ),
       home: const HomeScreen(),

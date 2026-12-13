@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/shuttle.dart';
 import '../data/shuttles.dart';
 import '../widgets/shuttle_card.dart';
-import '../widgets/next_shuttle_card.dart';
 import 'shuttle_detail_screen.dart';
 import 'add_edit_shuttle_screen.dart';
 
@@ -20,7 +19,6 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
   String _searchQuery = '';
   String _sortBy = 'time';
 
-  // Get filtered and sorted shuttles.
   List<Shuttle> get _filteredShuttles {
     final query = _searchQuery.toLowerCase().trim();
 
@@ -39,7 +37,7 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
     return result;
   }
 
-  // Check whether a shuttle operates on the given day.
+ 
   bool _operatesOn(Shuttle shuttle, int weekday) {
     const days = [
       'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'
@@ -76,7 +74,7 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
     );
   }
 
-  // Find the next upcoming shuttle.
+  // Find the next upcoming shuttle
   Shuttle? get _nextShuttle {
     final now = DateTime.now();
 
@@ -125,9 +123,10 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
     return next;
   }
 
-  // Navigate to Details screen.
-  void _openDetails(Shuttle shuttle) {
-    Navigator.push(
+
+  // Details screen
+  Future<void> _openDetails(Shuttle shuttle) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => ShuttleDetailScreen(
@@ -136,9 +135,13 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
         ),
       ),
     );
+
+    if (!mounted) return;
+
+    setState(() {});
   }
 
-  // Navigate to Add Shuttle screen.
+  // Add Shuttle screen
   Future<void> _addShuttle() async {
     final newShuttle = await Navigator.push<Shuttle>(
       context,
@@ -162,48 +165,6 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
     }
   }
 
-  // Reusable statistics card.
-  Widget _buildStatCard(
-    String label,
-    int value,
-    IconData icon,
-  ) {
-    return Expanded(
-      child: Card(
-        color: Colors.white,
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                icon,
-                color: const Color(0xFF2563EB),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '$value',
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF17324D),
-                ),
-              ),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final filteredShuttles = _filteredShuttles;
@@ -217,48 +178,30 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
     ).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
-
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
-
+      body: Column(
         children: [
-          // SEARCH AND SORT
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  onChanged: (value) {
-                    setState(() {
-                      _searchQuery = value;
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Search shuttle routes...',
-                    prefixIcon: const Icon(Icons.search),
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+          // Search and sorting
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    onChanged: (value) {
+                      setState(() {
+                        _searchQuery = value;
+                      });
+                    },
+                    decoration: const InputDecoration(
+                      hintText: 'Search shuttle routes',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
                     ),
                   ),
                 ),
-              ),
-
-              const SizedBox(width: 10),
-
-              Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFDBEAFE),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: PopupMenuButton<String>(
+                PopupMenuButton<String>(
                   tooltip: 'Sort schedules',
-                  icon: const Icon(
-                    Icons.tune,
-                    color: Color(0xFF2563EB),
-                  ),
+                  icon: const Icon(Icons.sort),
                   onSelected: (value) {
                     setState(() {
                       _sortBy = value;
@@ -275,111 +218,89 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
                     ),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
 
-          const SizedBox(height: 20),
-
-          // NEXT SHUTTLE
-          if (nextShuttle != null)
-            NextShuttleCard(
-              shuttle: nextShuttle,
-              onTap: () => _openDetails(nextShuttle),
-            )
-          else
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: Text('No upcoming shuttle available'),
+          // Statistics card (E3)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Card(
+              child: ListTile(
+                leading: const Icon(Icons.directions_bus),
+                title: Text('${_shuttles.length} shuttle schedules'),
+                subtitle: Text('$todayCount operating today'),
               ),
             ),
-
-          const SizedBox(height: 20),
-
-          // STATISTICS
-          Row(
-            children: [
-              _buildStatCard(
-                'Total schedules',
-                _shuttles.length,
-                Icons.directions_bus,
-              ),
-
-              const SizedBox(width: 12),
-
-              _buildStatCard(
-                "Today's shuttles",
-                todayCount,
-                Icons.calendar_today,
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 24),
-
-          // LIST HEADING
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Shuttle Schedules',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF17324D),
-                  ),
-                ),
-              ),
-              Text(
-                _sortBy == 'time'
-                    ? 'By time'
-                    : 'By route',
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
-              ),
-            ],
           ),
 
           const SizedBox(height: 12),
 
-          // EMPTY STATE
-          if (filteredShuttles.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 40),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.search_off,
-                    size: 50,
-                    color: Colors.grey,
+          // List heading
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Text(
+                  'Shuttle Schedules',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
-                  SizedBox(height: 12),
-                  Text(
-                    'No shuttle schedules found',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ],
-              ),
+                ),
+                const Spacer(),
+                Text(
+                  _sortBy == 'time' ? 'By time' : 'By route',
+                ),
+              ],
             ),
+          ),
 
-          // SHUTTLE LIST
-          ...filteredShuttles.map(
-            (shuttle) => ShuttleCard(
-              shuttle: shuttle,
-              onTap: () => _openDetails(shuttle),
-            ),
+          const SizedBox(height: 8),
+
+          // Empty state 
+          Expanded(
+            child: filteredShuttles.isEmpty
+                ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.search_off, size: 48),
+                      const SizedBox(height: 12),
+                      Text(
+                        _shuttles.isEmpty
+                            ? 'No shuttle schedules yet'
+                            : 'No matching shuttles found',
+                      ),
+                      Text(
+                        _shuttles.isEmpty
+                            ? 'Tap + to add a shuttle'
+                            : 'Try another search',
+                      ),
+                    ],
+                  ),
+                )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(
+                      12, 0, 12, 80,
+                    ),
+                    itemCount: filteredShuttles.length,
+                    itemBuilder: (context, index) {
+                      final shuttle = filteredShuttles[index];
+
+                      return ShuttleCard(
+                        shuttle: shuttle,
+                        isNext: shuttle == nextShuttle,
+                        onTap: () => _openDetails(shuttle),
+                      );
+                    },
+                  ),
           ),
         ],
       ),
 
-      // ADD SHUTTLE BUTTON
+      // Add shuttle button
       floatingActionButton: FloatingActionButton(
         onPressed: _addShuttle,
-        backgroundColor: const Color(0xFF2563EB),
-        foregroundColor: Colors.white,
         tooltip: 'Add Shuttle',
         child: const Icon(Icons.add),
       ),

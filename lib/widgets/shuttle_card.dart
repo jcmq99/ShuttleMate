@@ -4,43 +4,42 @@ import '../models/shuttle.dart';
 class ShuttleCard extends StatelessWidget {
   final Shuttle shuttle;
   final VoidCallback? onTap;
+  final bool isNext;
 
   const ShuttleCard({
     super.key,
     required this.shuttle,
     this.onTap,
+    this.isNext = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 12),
+      color: isNext ? colors.primaryContainer : null,
       child: ListTile(
-        contentPadding: const EdgeInsets.all(12),
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFFDBEAFE),
+        leading: CircleAvatar(
+          backgroundColor: colors.secondaryContainer,
           child: Icon(
             Icons.directions_bus,
-            color: Color(0xFF2563EB),
+            color: colors.onSecondaryContainer,
           ),
         ),
-        title: Text(
-          shuttle.route,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: Text(shuttle.route),
         subtitle: Text(
-          '${shuttle.time} · ${shuttle.day}\n${shuttle.stop}',
+          '${shuttle.time} - ${shuttle.day}\n${shuttle.stop}',
         ),
-        trailing: const Icon(Icons.chevron_right),
+        trailing: isNext
+            ? const Text('Next bus')
+            : const Icon(Icons.chevron_right),
         isThreeLine: true,
         onTap: onTap,
       ),
     );
   }
-}// REUSABLE SHUTTLE INFORMATION CARD
+}
 class ShuttleInfoCard extends StatelessWidget {
   final IconData icon;
   final String title;
