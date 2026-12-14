@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../models/shuttle.dart';
-import '../data/shuttles.dart';
+import '../services/shuttle_storage.dart';
 import '../widgets/shuttle_card.dart';
 import 'shuttle_detail_screen.dart';
 import 'add_edit_shuttle_screen.dart';
@@ -9,15 +10,85 @@ class ShuttleListScreen extends StatefulWidget {
   const ShuttleListScreen({super.key});
 
   @override
-  State<ShuttleListScreen> createState() =>
-      _ShuttleListScreenState();
+  State<ShuttleListScreen> createState() => _ShuttleListScreenState();
 }
 
 class _ShuttleListScreenState extends State<ShuttleListScreen> {
-  final List<Shuttle> _shuttles = List.of(sampleShuttles);
+  List<Shuttle> _shuttles = [];
+
+  bool _isLoading = true;
+  bool _isSaving = false;
+  bool _loadFailed = false;
 
   String _searchQuery = '';
   String _sortBy = 'time';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadShuttles();
+  }
+
+  // Load saved schedules when the screen starts.
+  Future<void> _loadShuttles() async {
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+    });
+
+    try {
+      final savedShuttles = await ShuttleStorage.loadShuttles();
+
+      if (!mounted) return;
+
+      setState(() {
+        _shuttles = savedShuttles;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+        _loadFailed = true;
+      });
+    }
+  }
+
+  // Save and display the updated schedules.
+  Future<bool> _saveShuttles(List<Shuttle> updatedShuttles) async {
+    if (_isSaving) return false;
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      await ShuttleStorage.saveShuttles(updatedShuttles);
+
+      if (!mounted) return false;
+
+      setState(() {
+        _shuttles = updatedShuttles;
+      });
+
+      return true;
+    } catch (error) {
+      if (!mounted) return false;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to save shuttle schedules.')),
+      );
+
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
+    }
+  }
 
   List<Shuttle> get _filteredShuttles {
     final query = _searchQuery.toLowerCase().trim();
@@ -37,11 +108,8 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
     return result;
   }
 
- 
   bool _operatesOn(Shuttle shuttle, int weekday) {
-    const days = [
-      'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'
-    ];
+    const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
     final value = shuttle.day.toLowerCase().trim();
 
@@ -52,13 +120,9 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
     final parts = value.split('-');
 
     if (parts.length == 2) {
-      final start = days.indexWhere(
-        (day) => parts[0].trim().startsWith(day),
-      );
+      final start = days.indexWhere((day) => parts[0].trim().startsWith(day));
 
-      final end = days.indexWhere(
-        (day) => parts[1].trim().startsWith(day),
-      );
+      final end = days.indexWhere((day) => parts[1].trim().startsWith(day));
 
       if (start >= 0 && end >= 0) {
         final current = weekday - 1;
@@ -69,9 +133,9 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
       }
     }
 
-    return value.split(RegExp(r'[,/ ]+')).any(
-      (day) => day.startsWith(days[weekday - 1]),
-    );
+    return value
+        .split(RegExp(r'[,/ ]+'))
+        .any((day) => day.startsWith(days[weekday - 1]));
   }
 
   // Find the next upcoming shuttle
@@ -89,9 +153,12 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
       final hour = int.tryParse(parts[0]);
       final minute = int.tryParse(parts[1]);
 
-      if (hour == null || minute == null ||
-          hour < 0 || hour > 23 ||
-          minute < 0 || minute > 59) {
+      if (hour == null ||
+          minute == null ||
+          hour < 0 ||
+          hour > 23 ||
+          minute < 0 ||
+          minute > 59) {
         continue;
       }
 
@@ -110,8 +177,7 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
 
         if (departure.isBefore(now)) continue;
 
-        if (earliest == null ||
-            departure.isBefore(earliest)) {
+        if (earliest == null || departure.isBefore(earliest)) {
           earliest = departure;
           next = shuttle;
         }
@@ -123,16 +189,15 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
     return next;
   }
 
-
   // Details screen
   Future<void> _openDetails(Shuttle shuttle) async {
+    if (_isSaving) return;
+
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ShuttleDetailScreen(
-          shuttle: shuttle,
-          allShuttles: _shuttles,
-        ),
+        builder: (context) =>
+            ShuttleDetailScreen(shuttle: shuttle, allShuttles: _shuttles),
       ),
     );
 
@@ -143,39 +208,56 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
 
   // Add Shuttle screen
   Future<void> _addShuttle() async {
+    if (_isLoading || _isSaving || _loadFailed) return;
+
     final newShuttle = await Navigator.push<Shuttle>(
       context,
-      MaterialPageRoute(
-        builder: (context) => const AddEditShuttleScreen(),
-      ),
+      MaterialPageRoute(builder: (context) => const AddEditShuttleScreen()),
     );
 
     if (!mounted) return;
 
     if (newShuttle != null) {
-      setState(() {
-        _shuttles.add(newShuttle);
-      });
+      final updatedShuttles = [..._shuttles, newShuttle];
+
+      final saved = await _saveShuttles(updatedShuttles);
+
+      if (!mounted || !saved) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Shuttle added successfully!'),
-        ),
+        const SnackBar(content: Text('Shuttle added successfully!')),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_loadFailed) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Unable to load shuttle schedules.'),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: _loadShuttles,
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+
     final filteredShuttles = _filteredShuttles;
     final nextShuttle = _nextShuttle;
 
-    final todayCount = _shuttles.where(
-      (shuttle) => _operatesOn(
-        shuttle,
-        DateTime.now().weekday,
-      ),
-    ).length;
+    final todayCount = _shuttles
+        .where((shuttle) => _operatesOn(shuttle, DateTime.now().weekday))
+        .length;
 
     return Scaffold(
       body: Column(
@@ -208,14 +290,8 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
                     });
                   },
                   itemBuilder: (context) => const [
-                    PopupMenuItem(
-                      value: 'time',
-                      child: Text('Sort by time'),
-                    ),
-                    PopupMenuItem(
-                      value: 'route',
-                      child: Text('Sort by route'),
-                    ),
+                    PopupMenuItem(value: 'time', child: Text('Sort by time')),
+                    PopupMenuItem(value: 'route', child: Text('Sort by route')),
                   ],
                 ),
               ],
@@ -243,46 +319,41 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
               children: [
                 Text(
                   'Shuttle Schedules',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
-                Text(
-                  _sortBy == 'time' ? 'By time' : 'By route',
-                ),
+                Text(_sortBy == 'time' ? 'By time' : 'By route'),
               ],
             ),
           ),
 
           const SizedBox(height: 8),
 
-          // Empty state 
+          // Empty state
           Expanded(
             child: filteredShuttles.isEmpty
                 ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.search_off, size: 48),
-                      const SizedBox(height: 12),
-                      Text(
-                        _shuttles.isEmpty
-                            ? 'No shuttle schedules yet'
-                            : 'No matching shuttles found',
-                      ),
-                      Text(
-                        _shuttles.isEmpty
-                            ? 'Tap + to add a shuttle'
-                            : 'Try another search',
-                      ),
-                    ],
-                  ),
-                )
-                : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(
-                      12, 0, 12, 80,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.search_off, size: 48),
+                        const SizedBox(height: 12),
+                        Text(
+                          _shuttles.isEmpty
+                              ? 'No shuttle schedules yet'
+                              : 'No matching shuttles found',
+                        ),
+                        Text(
+                          _shuttles.isEmpty
+                              ? 'Tap + to add a shuttle'
+                              : 'Try another search',
+                        ),
+                      ],
                     ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 80),
                     itemCount: filteredShuttles.length,
                     itemBuilder: (context, index) {
                       final shuttle = filteredShuttles[index];
@@ -300,7 +371,7 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
 
       // Add shuttle button
       floatingActionButton: FloatingActionButton(
-        onPressed: _addShuttle,
+        onPressed: _isSaving ? null : _addShuttle,
         tooltip: 'Add Shuttle',
         child: const Icon(Icons.add),
       ),

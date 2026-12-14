@@ -1,18 +1,19 @@
-
 import 'package:flutter/material.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const Color primaryColor = Color(0xFF2563EB);
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SizedBox(height: 16),
 
           // App logo and information
           Center(
@@ -22,45 +23,42 @@ class AboutScreen extends StatelessWidget {
                   width: 85,
                   height: 85,
                   decoration: BoxDecoration(
-                    color: primaryColor,
+                    color: colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(22),
                   ),
-                  child: const Icon(
-                    Icons.directions_bus_rounded,
+                  child: Icon(
+                    Icons.directions_bus,
                     size: 48,
-                    color: Colors.white,
+                    color: colors.onSecondaryContainer,
                   ),
                 ),
 
                 const SizedBox(height: 14),
 
-                const Text(
+                Text(
                   'ShuttleMate',
-                  style: TextStyle(
-                    fontSize: 28,
+                  style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: primaryColor,
+                    color: colors.onSurface,
                   ),
                 ),
 
                 const SizedBox(height: 4),
 
-                const Text(
+                Text(
                   'Version 1.0.0',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
 
                 const SizedBox(height: 8),
 
-                const Text(
+                Text(
                   'Your campus journey made easier.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black54,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -71,25 +69,26 @@ class AboutScreen extends StatelessWidget {
 
           // About the application
           _buildSection(
+            context: context,
             title: 'About the App',
             icon: Icons.info_outline,
-            child: const Text(
+            child: Text(
               'ShuttleMate is a campus shuttle timetable '
               'application designed to help students conveniently '
               'check shuttle routes, departure times and boarding '
               'stops.',
-              style: TextStyle(
-                fontSize: 14,
+              style: theme.textTheme.bodyMedium?.copyWith(
                 height: 1.6,
-                color: Colors.black87,
+                color: colors.onSurface,
               ),
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Development team
           _buildSection(
+            context: context,
             title: 'Development Team',
             icon: Icons.groups_outlined,
             child: const Column(
@@ -100,15 +99,11 @@ class AboutScreen extends StatelessWidget {
 
                 Divider(),
 
-                _TeamMemberTile(
-                  name: 'Nur Lisa Ashiqeen binti Mohd Fadzullah',
-                ),
+                _TeamMemberTile(name: 'Nur Lisa Ashiqeen binti Mohd Fadzullah'),
 
                 Divider(),
 
-                _TeamMemberTile(
-                  name: 'Nur Ainn Alyaa binti Aris',
-                ),
+                _TeamMemberTile(name: 'Nur Ainn Alyaa binti Aris'),
 
                 Divider(),
 
@@ -122,88 +117,82 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 24),
 
           // Course and university information
-          const Column(
+          Column(
             children: [
               Text(
                 'CSCI 4311 – Mobile Application Development',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
+                style: theme.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
 
-              SizedBox(height: 6),
+              const SizedBox(height: 6),
 
               Text(
                 'International Islamic University Malaysia',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
               ),
 
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               Text(
                 '© 2026 ShuttleMate',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.grey,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 16),
         ],
       ),
     );
   }
 
-  // Reusable section container
+  // Reusable section card
   Widget _buildSection({
+    required BuildContext context,
     required String title,
     required IconData icon,
     required Widget child,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFE5E7EB),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                color: primaryColor,
-                size: 23,
-              ),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-              const SizedBox(width: 10),
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon, color: colors.onSurfaceVariant, size: 23),
 
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
+                const SizedBox(width: 10),
+
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
 
-          const SizedBox(height: 14),
+            const SizedBox(height: 14),
 
-          child,
-        ],
+            child,
+          ],
+        ),
       ),
     );
   }
@@ -213,27 +202,24 @@ class AboutScreen extends StatelessWidget {
 class _TeamMemberTile extends StatelessWidget {
   final String name;
 
-  const _TeamMemberTile({
-    required this.name,
-  });
+  const _TeamMemberTile({required this.name});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return ListTile(
       contentPadding: EdgeInsets.zero,
 
-      leading: const CircleAvatar(
-        backgroundColor: Color(0xFFE8EFFF),
-        child: Icon(
-          Icons.person_outline,
-          color: AboutScreen.primaryColor,
-        ),
+      leading: CircleAvatar(
+        backgroundColor: colors.secondaryContainer,
+        child: Icon(Icons.person_outline, color: colors.onSecondaryContainer),
       ),
 
       title: Text(
         name,
-        style: const TextStyle(
-          fontSize: 14,
+        style: theme.textTheme.bodyMedium?.copyWith(
           fontWeight: FontWeight.normal,
         ),
       ),
