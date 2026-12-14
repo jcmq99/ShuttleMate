@@ -1,23 +1,17 @@
-
 import 'package:flutter/material.dart';
+
 import '../models/shuttle.dart';
 
 class AddEditShuttleScreen extends StatefulWidget {
   final Shuttle? shuttle;
 
-  const AddEditShuttleScreen({
-    super.key,
-    this.shuttle,
-  });
+  const AddEditShuttleScreen({super.key, this.shuttle});
 
   @override
-  State<AddEditShuttleScreen> createState() =>
-      _AddEditShuttleScreenState();
+  State<AddEditShuttleScreen> createState() => _AddEditShuttleScreenState();
 }
 
-class _AddEditShuttleScreenState
-    extends State<AddEditShuttleScreen> {
-
+class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _routeController;
@@ -32,17 +26,11 @@ class _AddEditShuttleScreenState
     super.initState();
 
     // Fill in existing shuttle details when editing.
-    _routeController = TextEditingController(
-      text: widget.shuttle?.route ?? '',
-    );
+    _routeController = TextEditingController(text: widget.shuttle?.route ?? '');
 
-    _dayController = TextEditingController(
-      text: widget.shuttle?.day ?? '',
-    );
+    _dayController = TextEditingController(text: widget.shuttle?.day ?? '');
 
-    _stopController = TextEditingController(
-      text: widget.shuttle?.stop ?? '',
-    );
+    _stopController = TextEditingController(text: widget.shuttle?.stop ?? '');
 
     _selectedTime = widget.shuttle?.time ?? '';
     _selectedBusType = widget.shuttle?.busType;
@@ -58,9 +46,21 @@ class _AddEditShuttleScreenState
 
   // Open time picker.
   Future<void> _pickTime() async {
+    TimeOfDay initialTime = TimeOfDay.now();
+
+    // Use existing time when editing
+    if (_selectedTime.isNotEmpty) {
+      final parts = _selectedTime.split(':');
+
+      initialTime = TimeOfDay(
+        hour: int.parse(parts[0]),
+        minute: int.parse(parts[1]),
+      );
+    }
+
     final TimeOfDay? pickedTime = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(),
+      initialTime: initialTime,
     );
 
     if (pickedTime != null) {
@@ -75,15 +75,6 @@ class _AddEditShuttleScreenState
   // Save shuttle details.
   void _saveShuttle() {
     if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (_selectedTime.isEmpty || _selectedBusType == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select time and bus type.'),
-        ),
-      );
       return;
     }
 
@@ -108,9 +99,7 @@ class _AddEditShuttleScreenState
       appBar: AppBar(
         backgroundColor: const Color(0xFF2563EB),
         foregroundColor: Colors.white,
-        title: Text(
-          isEditing ? 'Edit Shuttle' : 'Add Shuttle',
-        ),
+        title: Text(isEditing ? 'Edit Shuttle' : 'Add Shuttle'),
       ),
 
       body: SingleChildScrollView(
@@ -122,13 +111,9 @@ class _AddEditShuttleScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               const Text(
                 'Shuttle Information',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
 
               const SizedBox(height: 6),
@@ -137,9 +122,7 @@ class _AddEditShuttleScreenState
                 isEditing
                     ? 'Update the shuttle schedule details.'
                     : 'Enter the details of the new shuttle schedule.',
-                style: TextStyle(
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(color: Colors.grey[600]),
               ),
 
               const SizedBox(height: 24),
@@ -149,10 +132,7 @@ class _AddEditShuttleScreenState
 
               TextFormField(
                 controller: _routeController,
-                decoration: _inputDecoration(
-                  'e.g. KICT to KAED',
-                  Icons.route,
-                ),
+                decoration: _inputDecoration('e.g. KICT to KAED', Icons.route),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter the bus route.';
@@ -166,24 +146,45 @@ class _AddEditShuttleScreenState
               // Departure Time
               _buildLabel('Departure Time'),
 
-              InkWell(
-                onTap: _pickTime,
-                child: InputDecorator(
-                  decoration: _inputDecoration(
-                    'Select departure time',
-                    Icons.access_time,
-                  ),
-                  child: Text(
-                    _selectedTime.isEmpty
-                        ? 'Select departure time'
-                        : _selectedTime,
-                    style: TextStyle(
-                      color: _selectedTime.isEmpty
-                          ? Colors.grey
-                          : Colors.black,
+              FormField<String>(
+                initialValue: _selectedTime,
+
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select departure time.';
+                  }
+
+                  return null;
+                },
+
+                builder: (field) {
+                  return InkWell(
+                    onTap: () async {
+                      await _pickTime();
+
+                      field.didChange(_selectedTime);
+                    },
+
+                    child: InputDecorator(
+                      decoration: _inputDecoration(
+                        'Select departure time',
+                        Icons.access_time,
+                      ).copyWith(errorText: field.errorText),
+
+                      child: Text(
+                        _selectedTime.isEmpty
+                            ? 'Select departure time'
+                            : _selectedTime,
+
+                        style: TextStyle(
+                          color: _selectedTime.isEmpty
+                              ? Colors.grey
+                              : Colors.black,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
 
               const SizedBox(height: 18),
@@ -236,14 +237,8 @@ class _AddEditShuttleScreenState
                   Icons.directions_bus,
                 ),
                 items: const [
-                  DropdownMenuItem(
-                    value: 'Big Bus',
-                    child: Text('Big Bus'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'Van',
-                    child: Text('Van'),
-                  ),
+                  DropdownMenuItem(value: 'Big bus', child: Text('Big bus')),
+                  DropdownMenuItem(value: 'Van', child: Text('Van')),
                 ],
                 onChanged: (value) {
                   setState(() {
@@ -266,15 +261,11 @@ class _AddEditShuttleScreenState
                 child: ElevatedButton.icon(
                   onPressed: _saveShuttle,
                   icon: const Icon(Icons.save),
-                  label: Text(
-                    isEditing ? 'Update Schedule' : 'Save Schedule',
-                  ),
+                  label: Text(isEditing ? 'Update Schedule' : 'Save Schedule'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2563EB),
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -293,9 +284,7 @@ class _AddEditShuttleScreenState
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF2563EB),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 15,
-                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -316,25 +305,16 @@ class _AddEditShuttleScreenState
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         label,
-        style: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 15,
-        ),
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
       ),
     );
   }
 
   // Reusable input decoration.
-  InputDecoration _inputDecoration(
-    String hint,
-    IconData icon,
-  ) {
+  InputDecoration _inputDecoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(
-        icon,
-        color: const Color(0xFF2563EB),
-      ),
+      prefixIcon: Icon(icon, color: const Color(0xFF2563EB)),
       filled: true,
       fillColor: Colors.white,
       border: OutlineInputBorder(
@@ -343,16 +323,11 @@ class _AddEditShuttleScreenState
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: Colors.grey.shade300,
-        ),
+        borderSide: BorderSide(color: Colors.grey.shade300),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: Color(0xFF2563EB),
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.5),
       ),
     );
   }
