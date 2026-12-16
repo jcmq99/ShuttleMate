@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../models/shuttle.dart';
@@ -25,12 +26,17 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
   void initState() {
     super.initState();
 
-    // Fill in existing shuttle details when editing.
-    _routeController = TextEditingController(text: widget.shuttle?.route ?? '');
+    _routeController = TextEditingController(
+      text: widget.shuttle?.route ?? '',
+    );
 
-    _dayController = TextEditingController(text: widget.shuttle?.day ?? '');
+    _dayController = TextEditingController(
+      text: widget.shuttle?.day ?? '',
+    );
 
-    _stopController = TextEditingController(text: widget.shuttle?.stop ?? '');
+    _stopController = TextEditingController(
+      text: widget.shuttle?.stop ?? '',
+    );
 
     _selectedTime = widget.shuttle?.time ?? '';
     _selectedBusType = widget.shuttle?.busType;
@@ -48,7 +54,6 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
   Future<void> _pickTime() async {
     TimeOfDay initialTime = TimeOfDay.now();
 
-    // Use existing time when editing
     if (_selectedTime.isNotEmpty) {
       final parts = _selectedTime.split(':');
 
@@ -91,191 +96,240 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final isEditing = widget.shuttle != null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F6FA),
-
       appBar: AppBar(
-        backgroundColor: const Color(0xFF2563EB),
-        foregroundColor: Colors.white,
         title: Text(isEditing ? 'Edit Shuttle' : 'Add Shuttle'),
       ),
 
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
 
         child: Form(
           key: _formKey,
 
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Shuttle Information',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
+              const SizedBox(height: 8),
 
-              const SizedBox(height: 6),
+              // Header
+              Center(
+                child: Column(
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: colors.secondaryContainer,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Icon(
+                        Icons.directions_bus,
+                        size: 40,
+                        color: colors.onSecondaryContainer,
+                      ),
+                    ),
 
-              Text(
-                isEditing
-                    ? 'Update the shuttle schedule details.'
-                    : 'Enter the details of the new shuttle schedule.',
-                style: TextStyle(color: Colors.grey[600]),
+                    const SizedBox(height: 12),
+
+                    Text(
+                      isEditing ? 'Update Schedule' : 'New Schedule',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    Text(
+                      isEditing
+                          ? 'Update the shuttle schedule details.'
+                          : 'Enter the details of the new shuttle schedule.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
               const SizedBox(height: 24),
 
-              // Bus Route
-              _buildLabel('Bus Route'),
+              // Route information section
+              _buildSection(
+                context: context,
+                title: 'Route Information',
+                icon: Icons.route,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabel(context, 'Bus Route'),
 
-              TextFormField(
-                controller: _routeController,
-                decoration: _inputDecoration('e.g. KICT - KAED', Icons.route),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter the bus route.';
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 18),
-
-              // Departure Time
-              _buildLabel('Departure Time'),
-
-              FormField<String>(
-                initialValue: _selectedTime,
-
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please select departure time.';
-                  }
-
-                  return null;
-                },
-
-                builder: (field) {
-                  return InkWell(
-                    onTap: () async {
-                      await _pickTime();
-
-                      field.didChange(_selectedTime);
-                    },
-
-                    child: InputDecorator(
+                    TextFormField(
+                      controller: _routeController,
                       decoration: _inputDecoration(
-                        'Select departure time',
-                        Icons.access_time,
-                      ).copyWith(errorText: field.errorText),
-
-                      child: Text(
-                        _selectedTime.isEmpty
-                            ? 'Select departure time'
-                            : _selectedTime,
-
-                        style: TextStyle(
-                          color: _selectedTime.isEmpty
-                              ? Colors.grey
-                              : Colors.black,
-                        ),
+                        context,
+                        'e.g. KICT - KAED',
+                        Icons.route,
                       ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter the bus route.';
+                        }
+                        return null;
+                      },
                     ),
-                  );
-                },
-              ),
 
-              const SizedBox(height: 18),
+                    const SizedBox(height: 18),
 
-              // Operating Day
-              _buildLabel('Operating Day'),
+                    _buildLabel(context, 'Operating Day'),
 
-              TextFormField(
-                controller: _dayController,
-                decoration: _inputDecoration(
-                  'e.g. Monday',
-                  Icons.calendar_today,
+                    TextFormField(
+                      controller: _dayController,
+                      decoration: _inputDecoration(
+                        context,
+                        'e.g. Friday',
+                        Icons.calendar_today,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter the operating day.';
+                        }
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    _buildLabel(context, 'Departure Time'),
+
+                    FormField<String>(
+                      initialValue: _selectedTime,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please select departure time.';
+                        }
+                        return null;
+                      },
+                      builder: (field) {
+                        return InkWell(
+                          onTap: () async {
+                            await _pickTime();
+                            field.didChange(_selectedTime);
+                          },
+                          child: InputDecorator(
+                            decoration: _inputDecoration(
+                              context,
+                              'Select departure time',
+                              Icons.access_time,
+                            ).copyWith(errorText: field.errorText),
+                            child: Text(
+                              _selectedTime.isEmpty
+                                  ? 'Select departure time'
+                                  : _selectedTime,
+                              style: TextStyle(
+                                color: _selectedTime.isEmpty
+                                    ? Colors.grey
+                                    : colors.onSurface,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter the operating day.';
-                  }
-                  return null;
-                },
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
-              // Bus Stop
-              _buildLabel('Bus Stop'),
+              // Bus information section
+              _buildSection(
+                context: context,
+                title: 'Bus Information',
+                icon: Icons.directions_bus,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabel(context, 'Bus Stop'),
 
-              TextFormField(
-                controller: _stopController,
-                decoration: _inputDecoration(
-                  'e.g. KICT Bus Stop',
-                  Icons.location_on_outlined,
+                    TextFormField(
+                      controller: _stopController,
+                      decoration: _inputDecoration(
+                        context,
+                        'e.g. KICT Bus Stop',
+                        Icons.location_on_outlined,
+                      ),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Please enter the bus stop.';
+                        }
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    _buildLabel(context, 'Bus Type'),
+
+                    DropdownButtonFormField<String>(
+                      initialValue: _selectedBusType,
+                      decoration: _inputDecoration(
+                        context,
+                        'Select bus type',
+                        Icons.directions_bus,
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'Big Bus',
+                          child: Text('Big Bus'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'Van',
+                          child: Text('Van'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedBusType = value;
+                        });
+                      },
+                      validator: (value) {
+                        if (value == null) {
+                          return 'Please select a bus type.';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter the bus stop.';
-                  }
-                  return null;
-                },
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 24),
 
-              // Bus Type
-              _buildLabel('Bus Type'),
-
-              DropdownButtonFormField<String>(
-                value: _selectedBusType,
-                decoration: _inputDecoration(
-                  'Select bus type',
-                  Icons.directions_bus,
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'Big Bus', child: Text('Big Bus')),
-                  DropdownMenuItem(value: 'Van', child: Text('Van')),
-                ],
-                onChanged: (value) {
-                  setState(() {
-                    _selectedBusType = value;
-                  });
-                },
-                validator: (value) {
-                  if (value == null) {
-                    return 'Please select a bus type.';
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 30),
-
-              // Save Button
+              // Save button
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   onPressed: _saveShuttle,
                   icon: const Icon(Icons.save),
-                  label: Text(isEditing ? 'Update Schedule' : 'Save Schedule'),
+                  label: Text(
+                    isEditing ? 'Update Schedule' : 'Save Schedule',
+                  ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2563EB),
-                    foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
                   ),
                 ),
               ),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
-              // Cancel Button
+              // Cancel button
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
@@ -283,15 +337,13 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
                     Navigator.pop(context);
                   },
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF2563EB),
                     padding: const EdgeInsets.symmetric(vertical: 15),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
                   ),
                   child: const Text('Cancel'),
                 ),
               ),
+
+              const SizedBox(height: 16),
             ],
           ),
         ),
@@ -299,35 +351,95 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
     );
   }
 
-  // Reusable label widget.
-  Widget _buildLabel(String label) {
+  // Reusable section card.
+  Widget _buildSection({
+    required BuildContext context,
+    required String title,
+    required IconData icon,
+    required Widget child,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  icon,
+                  color: colors.onSurfaceVariant,
+                  size: 23,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 18),
+
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Reusable field label.
+  Widget _buildLabel(BuildContext context, String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         label,
-        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
       ),
     );
   }
 
   // Reusable input decoration.
-  InputDecoration _inputDecoration(String hint, IconData icon) {
+  InputDecoration _inputDecoration(
+    BuildContext context,
+    String hint,
+    IconData icon,
+  ) {
+    final colors = Theme.of(context).colorScheme;
+
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(icon, color: const Color(0xFF2563EB)),
+      prefixIcon: Icon(
+        icon,
+        color: colors.primary,
+      ),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: colors.surfaceContainerHighest.withValues(alpha: 0.35),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
+        borderSide: BorderSide(
+          color: colors.outlineVariant,
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.5),
+        borderSide: BorderSide(
+          color: colors.primary,
+          width: 1.5,
+        ),
       ),
     );
   }
