@@ -1,7 +1,8 @@
-
 import 'package:flutter/material.dart';
+
 import '../models/shuttle.dart';
 import '../widgets/shuttle_card.dart';
+import 'add_edit_shuttle_screen.dart';
 
 class ShuttleDetailScreen extends StatelessWidget {
   final Shuttle shuttle;
@@ -15,15 +16,15 @@ class ShuttleDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     // Get all departures belonging to the selected route
-    final routeSchedules = (allShuttles.isEmpty
-            ? [shuttle]
-            : allShuttles
-                .where((item) => item.route == shuttle.route)
-                .toList())
-        .toList()
-      ..sort((a, b) => a.time.compareTo(b.time));
+    final routeSchedules =
+        (allShuttles.isEmpty
+                ? [shuttle]
+                : allShuttles
+                      .where((item) => item.route == shuttle.route)
+                      .toList())
+            .toList()
+          ..sort((a, b) => a.time.compareTo(b.time));
 
     // Count all unique routes
     final totalRoutes = allShuttles.isEmpty
@@ -39,9 +40,7 @@ class ShuttleDetailScreen extends StatelessWidget {
         elevation: 0,
         title: const Text(
           'Shuttle Details',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
 
@@ -51,17 +50,13 @@ class ShuttleDetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             // ROUTE HEADER
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF2563EB),
-                    Color(0xFF1D4ED8),
-                  ],
+                  colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -104,10 +99,7 @@ class ShuttleDetailScreen extends StatelessWidget {
 
                   const Text(
                     'Campus Shuttle Service',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
               ),
@@ -153,7 +145,86 @@ class ShuttleDetailScreen extends StatelessWidget {
               totalRoutes: totalRoutes,
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 8),
+
+            // EDIT AND DELETE BUTTONS
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                // EDIT BUTTON
+                TextButton.icon(
+                  onPressed: () async {
+                    final updatedShuttle = await Navigator.push<Shuttle>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            AddEditShuttleScreen(shuttle: shuttle),
+                      ),
+                    );
+
+                    if (updatedShuttle != null && context.mounted) {
+                      Navigator.pop(context, updatedShuttle);
+                    }
+                  },
+                  icon: const Icon(Icons.edit, size: 17),
+                  label: const Text('Edit'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF2563EB),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 8),
+
+                // DELETE BUTTON
+                TextButton.icon(
+                  onPressed: () async {
+                    final confirmDelete = await showDialog<bool>(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        title: const Text('Delete Shuttle?'),
+                        content: const Text(
+                          'Are you sure you want to delete this shuttle schedule?',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(context, true),
+                            child: const Text(
+                              'Delete',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+
+                    if (confirmDelete == true && context.mounted) {
+                      Navigator.pop(context, 'deleted');
+                    }
+                  },
+                  icon: const Icon(Icons.delete_outline, size: 17),
+                  label: const Text('Delete'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: Colors.red,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 12),
+
+            const SizedBox(height: 8),
 
             // DEPARTURE SCHEDULE
             const Text(
@@ -169,19 +240,12 @@ class ShuttleDetailScreen extends StatelessWidget {
 
             const Text(
               'Available departure times for this route',
-              style: TextStyle(
-                fontSize: 13,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 13, color: Colors.grey),
             ),
 
             const SizedBox(height: 15),
 
-            ...routeSchedules.map(
-              (item) => ShuttleScheduleCard(
-                shuttle: item,
-              ),
-            ),
+            ...routeSchedules.map((item) => ShuttleScheduleCard(shuttle: item)),
 
             const SizedBox(height: 15),
 
@@ -197,10 +261,7 @@ class ShuttleDetailScreen extends StatelessWidget {
               child: const Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: Color(0xFF2563EB),
-                  ),
+                  Icon(Icons.info_outline, color: Color(0xFF2563EB)),
 
                   SizedBox(width: 10),
 
@@ -208,10 +269,7 @@ class ShuttleDetailScreen extends StatelessWidget {
                     child: Text(
                       'Please arrive at the boarding stop '
                       'a few minutes before the scheduled departure.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Color(0xFF245078),
-                      ),
+                      style: TextStyle(fontSize: 13, color: Color(0xFF245078)),
                     ),
                   ),
                 ],

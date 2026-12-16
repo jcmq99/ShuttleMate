@@ -132,7 +132,7 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
 
               TextFormField(
                 controller: _routeController,
-                decoration: _inputDecoration('e.g. KICT to KAED', Icons.route),
+                decoration: _inputDecoration('e.g. KICT - KAED', Icons.route),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter the bus route.';
@@ -195,7 +195,7 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
               TextFormField(
                 controller: _dayController,
                 decoration: _inputDecoration(
-                  'e.g. Mon-Fri or Sat',
+                  'e.g. Monday',
                   Icons.calendar_today,
                 ),
                 validator: (value) {
@@ -237,7 +237,7 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
                   Icons.directions_bus,
                 ),
                 items: const [
-                  DropdownMenuItem(value: 'Big bus', child: Text('Big bus')),
+                  DropdownMenuItem(value: 'Big Bus', child: Text('Big Bus')),
                   DropdownMenuItem(value: 'Van', child: Text('Van')),
                 ],
                 onChanged: (value) {
