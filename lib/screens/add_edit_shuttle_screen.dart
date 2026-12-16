@@ -200,7 +200,45 @@ class _AddEditShuttleScreenState extends State<AddEditShuttleScreen> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Please enter the operating day.';
                         }
-                        return null;
+
+                        const days = [
+                          'monday',
+                          'tuesday',
+                          'wednesday',
+                          'thursday',
+                          'friday',
+                          'saturday',
+                          'sunday',
+                        ];
+
+                        final input = value.trim().toLowerCase();
+
+                        if (input == 'daily' || input == 'every day') {
+                          return null;
+                        }
+
+                        if (days.contains(input)) {
+                          return null;
+                        }
+
+                        final range = input.split('-');
+
+                        if (range.length == 2 &&
+                            days.contains(range[0].trim()) &&
+                            days.contains(range[1].trim())) {
+                          return null;
+                        }
+
+                        final selectedDays = input
+                            .split(RegExp(r'[,/]+'))
+                            .map((day) => day.trim())
+                            .toList();
+
+                        if (selectedDays.every((day) => days.contains(day))) {
+                          return null;
+                        }
+
+                        return 'Please enter a valid operating day.';
                       },
                     ),
 
