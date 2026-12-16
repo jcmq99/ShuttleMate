@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import '../models/shuttle.dart';
 
+// Reusable Shuttle Card
 class ShuttleCard extends StatelessWidget {
   final Shuttle shuttle;
   final VoidCallback? onTap;
@@ -15,7 +17,8 @@ class ShuttleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Card(
       color: isNext ? colors.primaryContainer : null,
@@ -27,19 +30,31 @@ class ShuttleCard extends StatelessWidget {
             color: colors.onSecondaryContainer,
           ),
         ),
-        title: Text(shuttle.route),
+
+        title: Text(
+          shuttle.route,
+          style: theme.textTheme.titleSmall,
+        ),
+
         subtitle: Text(
           '${shuttle.time} - ${shuttle.day}\n${shuttle.stop}',
+          style: theme.textTheme.bodySmall,
         ),
+
         trailing: isNext
             ? const Text('Next bus')
-            : const Icon(Icons.chevron_right),
+            : (onTap == null
+                ? null
+                : const Icon(Icons.chevron_right)),
+
         isThreeLine: true,
         onTap: onTap,
       ),
     );
   }
 }
+
+// Reusable Shuttle Information Card
 class ShuttleInfoCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -54,67 +69,37 @@ class ShuttleInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: const Color(0xFFE8EDF4),
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        leading: Icon(
+          icon,
+          color: colors.primary,
         ),
-      ),
 
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(11),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE5F1FF),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              icon,
-              color: const Color(0xFF2563EB),
-              size: 23,
-            ),
+        title: Text(
+          title,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: colors.onSurfaceVariant,
           ),
+        ),
 
-          const SizedBox(width: 15),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-
-                const SizedBox(height: 4),
-
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF17324D),
-                  ),
-                ),
-              ],
-            ),
+        subtitle: Text(
+          value,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: colors.onSurface,
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-// REUSABLE STATISTICS CARD
+// Statistics Card (E3)
 class ShuttleStatsCard extends StatelessWidget {
   final int totalDepartures;
   final int totalRoutes;
@@ -127,93 +112,84 @@ class ShuttleStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFE8EDF4),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.directions_bus,
+                    color: colors.primary,
+                    size: 26,
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Text(
+                    '$totalDepartures',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  Text(
+                    'Total Schedules',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            Container(
+              height: 65,
+              width: 1,
+              color: colors.outlineVariant,
+            ),
+
+            Expanded(
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.alt_route,
+                    color: colors.primary,
+                    size: 26,
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Text(
+                    '$totalRoutes',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  Text(
+                    'Total Routes',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ),
-
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              children: [
-                const Icon(
-                  Icons.schedule,
-                  color: Color(0xFF2563EB),
-                  size: 26,
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  '$totalDepartures',
-                  style: const TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF17324D),
-                  ),
-                ),
-
-                const Text(
-                  'Departures',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          Container(
-            height: 65,
-            width: 1,
-            color: Colors.grey.shade200,
-          ),
-
-          Expanded(
-            child: Column(
-              children: [
-                const Icon(
-                  Icons.alt_route,
-                  color: Color(0xFF2563EB),
-                  size: 26,
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  '$totalRoutes',
-                  style: const TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF17324D),
-                  ),
-                ),
-
-                const Text(
-                  'Total Routes',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }
 }
 
-// REUSABLE DEPARTURE SCHEDULE CARD
+// Reusable Departure Schedule Card
 class ShuttleScheduleCard extends StatelessWidget {
   final Shuttle shuttle;
 
@@ -224,66 +200,33 @@ class ShuttleScheduleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: const Color(0xFFE8EDF4),
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: colors.secondaryContainer,
+          child: Icon(
+            Icons.access_time,
+            color: colors.onSecondaryContainer,
+          ),
         ),
-      ),
 
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE5F1FF),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.access_time,
-              color: Color(0xFF2563EB),
-            ),
+        title: Text(
+          shuttle.time,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
           ),
+        ),
 
-          const SizedBox(width: 15),
+        subtitle: Text(shuttle.day),
 
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  shuttle.time,
-                  style: const TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF17324D),
-                  ),
-                ),
-
-                const SizedBox(height: 4),
-
-                Text(
-                  shuttle.day,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const Icon(
-            Icons.check_circle,
-            color: Colors.green,
-            size: 21,
-          ),
-        ],
+        trailing: Icon(
+          Icons.check_circle,
+          color: colors.primary,
+        ),
       ),
     );
   }
