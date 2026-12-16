@@ -171,6 +171,3 @@ Result: All 8 automated tests passed.
 | Nur Ainn Alyaa binti Aris | Add/Edit screen, form validation and CRUD operations |
 | Syarifah Noraqielah binti Syed Nor Azli | About screen, JSON serialization, model class, data persistence, system integration and system testing. |
 
-## 9. Acknowledgement
-
-This application was developed as a group project for CSCI 4311 – Mobile Application Development at the International Islamic University Malaysia.
