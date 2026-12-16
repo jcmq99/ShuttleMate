@@ -23,6 +23,20 @@ ShuttleMate is a mobile application designed to help International Islamic Unive
 - Retain shuttle schedules after restarting the application.
 - Navigate between the Shuttle List and About screens.
 
+### Core Requirements
+
+- [x] Four screens with navigation
+- [x] Model class with at least five fields
+- [x] Full CRUD operations with delete confirmation
+- [x] Data persistence using SharedPreferences
+- [x] Search or filter functionality
+- [x] At least two form validation rules
+- [x] Custom widget reused in at least two places
+
+### Topic-Specific Feature
+
+- [x] Highlight the next upcoming shuttle
+
 ### Selected Extensions
 
 | Extension | Feature | Description |
@@ -110,7 +124,11 @@ This ensures that newly created, updated and deleted shuttle schedules are retai
 
 ## 7. System Testing
 
-The application underwent manual functional testing, data persistence testing, form validation testing, navigation testing, UI testing and automated testing.
+The application do manual functional testing, data persistence testing, form validation testing, navigation testing, UI testing and automated testing.
+
+- [x] Manual testing (36/36 passed)
+- [x] Automated testing (8/8 passed)
+- [x] Flutter analysis (No issues found)
 
 | Testing Category | Passed | Total |
 |---|---:|---:|
