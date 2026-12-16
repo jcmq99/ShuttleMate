@@ -166,10 +166,10 @@ Result: All 8 automated tests passed.
 
 | Team Member | Contribution |
 |---|---|
-| Tengku Athirah Husna binti Tengku Amirnudin | To be confirmed |
-| Nur Lisa Ashiqeen binti Mohd Fadzullah | To be confirmed |
-| Nur Ainn Alyaa binti Aris | To be confirmed |
-| Syarifah Noraqielah binti Syed Nor Azli | About screen, Shuttle model, JSON serialization, local data persistence, navigation integration, centralized UI styling, system integration, form validation improvement and automated testing. |
+| Tengku Athirah Husna binti Tengku Amirnudin | Shuttle List screen, search, sorting and next-bus highlighting.|
+| Nur Lisa Ashiqeen binti Mohd Fadzullah | Shuttle Details screen, reusable shuttle card and statistics card.|
+| Nur Ainn Alyaa binti Aris | Add/Edit screen, form validation and CRUD operations |
+| Syarifah Noraqielah binti Syed Nor Azli | About screen, JSON serialization, model class, data persistence, system integration and system testing. |
 
 ## 9. Acknowledgement
 
