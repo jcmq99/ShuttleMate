@@ -5,7 +5,7 @@
 ShuttleMate is a mobile application designed to help International Islamic University Malaysia (IIUM) students browse and manage campus shuttle schedules. The application provides an organized interface for accessing shuttle routes, departure times, operating days, boarding stops and vehicle types.
 
 **Course:** CSCI 4311 – Mobile Application Development  
-**Project Topic:** SHuttleMate - Campus Shuttle Times  
+**Project Topic:** ShuttleMate - Campus Shuttle Times  
 **University:** International Islamic University Malaysia (IIUM)
 
 ## 2. Application Features
