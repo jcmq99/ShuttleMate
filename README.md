@@ -130,17 +130,17 @@ The application do manual functional testing, data persistence testing, form val
 - [x] Automated testing (8/8 passed)
 - [x] Flutter analysis (No issues found)
 
-| Testing Category | Passed | Total |
-|---|---:|---:|
-| CRUD and data persistence | 10 | 10 |
-| Search and empty state | 5 | 5 |
-| Sorting | 2 | 2 |
-| Statistics | 3 | 3 |
-| Next shuttle highlighting | 2 | 2 |
-| Form validation | 8 | 8 |
-| Navigation and UI | 6 | 6 |
-| Automated testing | 8 | 8 |
-| **Total** | **44** | **44** |
+| Testing Category | Passed |
+|---|---:|
+| CRUD and data persistence | 10 |
+| Search and empty state | 5 |
+| Sorting | 2 |
+| Statistics | 3 |
+| Next shuttle highlighting | 2 |
+| Form validation | 8 |
+| Navigation and UI | 6 |
+| Automated testing | 8 |
+| **Total** | **44** |
 
 **Test Pass Rate:** 100%
 
