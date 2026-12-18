@@ -1,60 +1,78 @@
-# ShuttleMate – Campus Shuttle Times
+# ShuttleMate — CSCI 4311 Group Project
+Section 1 · Group rb · Topic 5 — Shuttle Times
 
-## 1. Project Overview
+ShuttleMate is a mobile application designed to help International Islamic University Malaysia (IIUM) students browse and manage campus shuttle schedules.
 
-ShuttleMate is a mobile application designed to help International Islamic University Malaysia (IIUM) students browse and manage campus shuttle schedules. The application provides an organized interface for accessing shuttle routes, departure times, operating days, boarding stops and vehicle types.
+## Members
 
-**Course:** CSCI 4311 – Mobile Application Development  
-**Project Topic:** ShuttleMate - Campus Shuttle Times  
-**University:** International Islamic University Malaysia (IIUM)
+1. Tengku Athirah Husna binti Tengku Amirnudin (2315968) — built: Shuttle List screen, search, sorting and next-bus highlighting.
+2. Nur Lisa Ashiqeen binti Mohd Fadzullah (2312744) — built: Shuttle Details screen, reusable shuttle card and statistics card.
+3. Nur Ainn Alyaa binti Aris (2315928) — built: Add/Edit Shuttle screen, form validation and CRUD operations.
+4. Syarifah Noraqielah binti Syed Nor Azli (2310400) — built: About screen, model class, JSON serialization, data persistence, system integration and testing.
 
-## 2. Application Features
+## How to run it
 
-### Core Features
+Clone the repository:
 
-- View campus shuttle schedules grouped by operating days.
-- View detailed shuttle information.
-- Add new shuttle schedules.
-- Edit existing shuttle schedules.
-- Delete shuttle schedules with confirmation.
-- Search schedules by route, boarding stop or operating day.
-- Highlight the next upcoming shuttle.
-- Validate user input before saving schedules.
-- Retain shuttle schedules after restarting the application.
-- Navigate between the Shuttle List and About screens.
+```bash
+git clone https://github.com/jcmq99/ShuttleMate.git
+cd ShuttleMate
+```
 
-### Core Requirements
+Install dependencies and run the application:
 
-- [x] Four screens with navigation
-- [x] Model class with at least five fields
-- [x] Full CRUD operations with delete confirmation
-- [x] Data persistence using SharedPreferences
-- [x] Search or filter functionality
-- [x] At least two form validation rules
-- [x] Custom widget reused in at least two places
+```bash
+flutter pub get
+flutter run
+```
 
-### Topic-Specific Feature
+Alternatively, run the application using Chrome:
+
+```bash
+flutter run -d chrome --web-port=8080
+```
+
+## Demo videos (unlisted — total ~15 min)
+
+| Member | Demonstrates | Link |
+|---|---|---|
+| Tengku Athirah Husna | Shuttle List, search, sorting and next-bus highlighting | [YouTube Link] |
+| Nur Lisa Ashiqeen | Shuttle Details, reusable shuttle card and statistics card | [YouTube Link] |
+| Nur Ainn Alyaa | Add/Edit form, validation, CRUD operations and delete confirmation | [YouTube Link] |
+| Syarifah Noraqielah | About screen, model class, data persistence, application restart and system testing | [YouTube Link] |
+
+## Features checklist
+
+### Core spec
+
+- [x] 1. Four screens — Shuttle List, Shuttle Details, Add/Edit Shuttle and About
+- [x] 2. One model class with five fields — route, time, day, stop and busType
+- [x] 3. Full CRUD — add, read, edit and delete with confirm dialog
+- [x] 4. Data survives a restart (shared_preferences)
+- [x] 5. Search / filter on the list by route, boarding stop or operating day
+- [x] 6. Form validation — required fields and valid operating days
+- [x] 7. One custom widget reused in two places — ShuttleCard in Shuttle List and Shuttle Details
+
+### Topic-specific feature
 
 - [x] Highlight the next upcoming shuttle
 
-### Selected Extensions
+### Extensions (required: members - 1 = 3)
 
-| Extension | Feature | Description |
-|---|---|---|
-| E2 | Sort Menu | Sort shuttle schedules by departure time or route name. |
-| E3 | Statistics Card | Display total shuttle schedules and schedules operating today. |
-| E7 | Empty State | Display an informative message when no matching schedules are available. |
+- [x] E2 — Sort Menu: sort shuttle schedules by departure time or route name
+- [x] E3 — Statistics Card: display total shuttle schedules and schedules operating today
+- [x] E7 — Empty State: display an informative message when no schedules are available or match the search
 
-## 3. Application Screens
+## Contribution table
 
-| Screen | Description |
+| Member | Built |
 |---|---|
-| Shuttle List | Displays shuttle schedules, search, sorting, statistics and next-shuttle highlighting. |
-| Shuttle Details | Displays detailed shuttle information and provides edit and delete actions. |
-| Add/Edit Shuttle | Provides a validated form for creating and updating shuttle schedules. |
-| About | Displays application information and development team members. |
+| Tengku Athirah Husna binti Tengku Amirnudin | Shuttle List screen (`shuttle_list_screen.dart`), search functionality, sorting (E2) and next-bus highlighting. |
+| Nur Lisa Ashiqeen binti Mohd Fadzullah | Shuttle Details screen (`shuttle_detail_screen.dart`), reusable shuttle card (`shuttle_card.dart`) and statistics card (E3). |
+| Nur Ainn Alyaa binti Aris | Add/Edit Shuttle screen (`add_edit_shuttle_screen.dart`), form validation and CRUD operations. |
+| Syarifah Noraqielah binti Syed Nor Azli | About screen (`about_screen.dart`), JSON serialization, data persistence (`shuttle_storage.dart`), system integration and system testing (`widget_test.dart`). |
 
-## 4. Technologies Used
+## Technologies used
 
 - Flutter
 - Dart
@@ -64,95 +82,13 @@ ShuttleMate is a mobile application designed to help International Islamic Unive
 - Flutter Test
 - Git and GitHub
 
-## 5. Installation and Running Instructions
+## System testing
 
-### Prerequisites
-
-- Flutter SDK
-- Dart SDK
-- Git
-- VS Code or Android Studio
-- Chrome, Android emulator or supported mobile device
-
-### Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/jcmq99/ShuttleMate.git
-```
-
-Navigate to the project directory:
-
-```bash
-cd ShuttleMate
-```
-
-Install the required dependencies:
-
-```bash
-flutter pub get
-```
-
-Run the application:
-
-```bash
-flutter run
-```
-
-Or run the application using Chrome:
-
-```bash
-flutter run -d chrome --web-port=8080
-```
-
-## 6. Data Model and Persistence
-
-The application uses a Shuttle model containing five attributes:
-
-| Attribute | Description |
-|---|---|
-| route | Shuttle route name |
-| time | Shuttle departure time |
-| day | Operating day or days |
-| stop | Boarding stop |
-| busType | Vehicle type |
-
-ShuttleMate uses SharedPreferences for local data persistence. Shuttle objects are converted into JSON before being stored locally and reconstructed when the application is reopened.
-
-This ensures that newly created, updated and deleted shuttle schedules are retained across application restarts.
-
-## 7. System Testing
-
-The application do manual functional testing, data persistence testing, form validation testing, navigation testing, UI testing and automated testing.
+The application underwent manual functional testing, data persistence testing, form validation testing, navigation testing, UI testing and automated testing.
 
 - [x] Manual testing (36/36 passed)
 - [x] Automated testing (8/8 passed)
 - [x] Flutter analysis (No issues found)
-
-| Testing Category | Passed |
-|---|---:|
-| CRUD and data persistence | 10 |
-| Search and empty state | 5 |
-| Sorting | 2 |
-| Statistics | 3 |
-| Next shuttle highlighting | 2 |
-| Form validation | 8 |
-| Navigation and UI | 6 |
-| Automated testing | 8 |
-| **Total** | **44** |
-
-**Test Pass Rate:** 100%
-
-Manual testing was conducted using Chrome, including mobile responsive layout testing. Automated storage tests used mock SharedPreferences.
-
-To perform static code analysis:
-
-```bash
-flutter analyze
-```
-
-Result: No issues found.
 
 To execute automated tests:
 
@@ -161,13 +97,3 @@ flutter test
 ```
 
 Result: All 8 automated tests passed.
-
-## 8. Development Team and Contributions
-
-| Team Member | Contribution |
-|---|---|
-| Tengku Athirah Husna binti Tengku Amirnudin | Shuttle List screen, search, sorting and next-bus highlighting.|
-| Nur Lisa Ashiqeen binti Mohd Fadzullah | Shuttle Details screen, reusable shuttle card and statistics card.|
-| Nur Ainn Alyaa binti Aris | Add/Edit screen, form validation and CRUD operations |
-| Syarifah Noraqielah binti Syed Nor Azli | About screen, JSON serialization, model class, data persistence, system integration and system testing. |
-
