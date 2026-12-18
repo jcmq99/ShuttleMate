@@ -26,12 +26,6 @@ flutter pub get
 flutter run
 ```
 
-Alternatively, run the application using Chrome:
-
-```bash
-flutter run -d chrome --web-port=8080
-```
-
 ## Demo videos (unlisted — total ~15 min)
 
 | Member | Demonstrates | Link |
