@@ -5,7 +5,7 @@ ShuttleMate is a mobile application designed to help International Islamic Unive
 
 ## Members
 
-1. Tengku Athirah Husna binti Tengku Amirnudin (2315968) — built: Shuttle List screen, search, sorting and next-bus highlighting.
+1. Tengku Athirah Husna binti Tengku Amirnudin (2315968) — built: Shuttle List screen, search, sorting (E2), dynamic weekday grouping, next-bus highlighting and empty-state handling (E7).
 2. Nur Lisa Ashiqeen binti Mohd Fadzullah (2312744) — built: Shuttle Details screen, reusable shuttle card and statistics card.
 3. Nur Ainn Alyaa binti Aris (2315928) — built: Add/Edit Shuttle screen, form validation and CRUD operations.
 4. Syarifah Noraqielah binti Syed Nor Azli (2310400) — built: About screen, JSON serialization, data persistence, system integration and testing.
@@ -30,7 +30,7 @@ flutter run
 
 | Member | Demonstrates | Link |
 |---|---|---|
-| Tengku Athirah Husna | Shuttle List, search, sorting and next-bus highlighting | [YouTube Link] |
+| Tengku Athirah Husna | Shuttle List, search, sorting (E2), statistics card (E3), empty state (E7), next-bus highlighting| https://youtu.be/D3MNoVIaNYk |
 | Nur Lisa Ashiqeen | Shuttle Details, reusable shuttle card and statistics card | https://youtu.be/HnQwVe8ZICw |
 | Nur Ainn Alyaa | Add/Edit form, validation, CRUD operations and delete confirmation | https://youtu.be/uYp5DD1GyYo |
 | Syarifah Noraqielah | About screen, JSON serialization, data persistence, system integration and testing. | https://youtu.be/FMi6SdfmNEc |
