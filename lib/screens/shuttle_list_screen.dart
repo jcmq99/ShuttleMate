@@ -295,6 +295,7 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
 
     final filteredShuttles = _filteredShuttles;
     final nextShuttle = _nextShuttle;
+    final today = DateTime.now().weekday;
 
     final todayCount = _shuttles
         .where((shuttle) => _operatesOn(shuttle, DateTime.now().weekday))
@@ -374,13 +375,47 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
           // Empty state
           Expanded(
             child: filteredShuttles.isEmpty
-                ? const Center(child: Text('No shuttle schedules found'))
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.search_off, size: 48),
+                        const SizedBox(height: 12),
+                        Text(
+                          _shuttles.isEmpty
+                              ? 'No shuttle schedules yet'
+                              : 'No matching shuttles found',
+                        ),
+                        Text(
+                          _shuttles.isEmpty
+                              ? 'Tap + to add a shuttle'
+                              : 'Try another search',
+                        ),
+                      ],
+                    ),
+                  )
+                : _sortBy == 'route'
+                ? ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 80),
+                    itemCount: filteredShuttles.length,
+                    itemBuilder: (context, index) {
+                      final shuttle = filteredShuttles[index];
+
+                      return ShuttleCard(
+                        shuttle: shuttle,
+                        isNext: shuttle == nextShuttle,
+                        onTap: () => _openDetails(shuttle),
+                      );
+                    },
+                  )
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 80),
                     children: [
-                      for (int day = 1; day <= 7; day++)
+                      for (int offset = 0; offset < 7; offset++)
                         Builder(
                           builder: (context) {
+                            final day = (today - 1 + offset) % 7 + 1;
+
                             final dayShuttles = filteredShuttles
                                 .where((shuttle) => _operatesOn(shuttle, day))
                                 .toList();
@@ -409,7 +444,11 @@ class _ShuttleListScreenState extends State<ShuttleListScreen> {
                                     left: 4,
                                   ),
                                   child: Text(
-                                    dayNames[day - 1],
+                                    offset == 0
+                                        ? '${dayNames[day - 1]} (Today)'
+                                        : offset == 1
+                                        ? '${dayNames[day - 1]} (Tomorrow)'
+                                        : dayNames[day - 1],
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleMedium
