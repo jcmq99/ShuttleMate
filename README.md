@@ -32,7 +32,7 @@ flutter run
 |---|---|---|
 | Tengku Athirah Husna | Shuttle List, search, sorting and next-bus highlighting | [YouTube Link] |
 | Nur Lisa Ashiqeen | Shuttle Details, reusable shuttle card and statistics card | [YouTube Link] |
-| Nur Ainn Alyaa | Add/Edit form, validation, CRUD operations and delete confirmation | [https://youtu.be/uYp5DD1GyYo] |
+| Nur Ainn Alyaa | Add/Edit form, validation, CRUD operations and delete confirmation | https://youtu.be/uYp5DD1GyYo |
 | Syarifah Noraqielah | About screen, model class, data persistence, application restart and system testing | [YouTube Link] |
 
 ## Features checklist
