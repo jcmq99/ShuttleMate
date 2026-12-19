@@ -44,7 +44,7 @@ flutter run
 - [x] 3. Full CRUD — add, read, edit and delete with confirm dialog
 - [x] 4. Data survives a restart (shared_preferences)
 - [x] 5. Search / filter on the list by route, boarding stop or operating day
-- [x] 6. Form validation — required fields and valid operating days
+- [x] 6. Form validation — required fields, valid operating days, bus stop and bus route
 - [x] 7. One custom widget reused in two places — ShuttleCard in Shuttle List and Shuttle Details
 
 ### Topic-specific feature
